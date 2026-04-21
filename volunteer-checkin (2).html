@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#185FA5" id="theme-color-meta"/>
+<title>Volunteer Check-In</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;
+  --border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);
+  --text:#1a1917;--text2:#6b6860;--text3:#9b9990;
+  --success:#3B6D11;--success-bg:#EAF3DE;--success-text:#27500A;
+  --warn:#854F0B;--warn-bg:#FAEEDA;--warn-text:#633806;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;--danger-text:#791F1F;
+  --radius:10px;--radius-sm:7px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --tp:#185FA5;--tpl:#E6F1FB;--tpm:#378ADD;--ts:#0C447C;
+  --th-bg:#185FA5;--th-text:#fff;
+  --thero-bg:linear-gradient(135deg,#E6F1FB 0%,#c8dff5 100%);
+  --thero-text:#0C447C;--thero-sub:#185FA5;
+  --tav-bg:#E6F1FB;--tav-text:#0C447C;
+  --tbadge-bg:#E6F1FB;--tbadge-text:#0C447C;
+  --ttab-active:#185FA5;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1917;--surface:#252421;--surface2:#2e2d2a;
+    --border:rgba(255,255,255,.10);--border2:rgba(255,255,255,.20);
+    --text:#f0ede8;--text2:#a09d98;--text3:#706d68;
+    --success:#639922;--success-bg:#1b2e0a;--success-text:#97C459;
+    --warn:#BA7517;--warn-bg:#2e1d05;--warn-text:#EF9F27;
+    --danger:#E24B4A;--danger-bg:#3a0f0f;--danger-text:#F09595;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:100;background:var(--th-bg);transition:background .35s}
+.topbar-title{font-size:16px;font-weight:700;color:var(--th-text)}
+.topbar-sub{font-size:12px;color:var(--th-text);opacity:.78;margin-top:1px}
+.topbar-actions{display:flex;gap:5px;flex-shrink:0}
+.topbar-actions .btn{background:rgba(255,255,255,.15);color:var(--th-text);border-color:rgba(255,255,255,.3)}
+.topbar-actions .btn:hover{background:rgba(255,255,255,.28)}
+.screen{display:none;flex:1}
+.screen.active{display:flex;flex-direction:column}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;background:var(--surface);color:var(--text);font-family:inherit;transition:background .12s,transform .08s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--surface2)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--tp);color:#fff;border-color:var(--tp)}
+.btn-primary:hover{opacity:.88;background:var(--tp)}
+.btn-success{background:var(--success);color:#fff;border-color:var(--success)}
+.btn-success:hover{opacity:.9}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-xs{padding:4px 8px;font-size:11px}
+.btn-full{width:100%}
+label{font-size:13px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;background:var(--surface);color:var(--text);font-family:inherit;outline:none;transition:border .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:focus,select:focus{border-color:var(--tp);box-shadow:0 0 0 3px rgba(0,0,0,.07)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.event-hero{padding:20px 16px 16px;background:var(--thero-bg);border-bottom:3px solid var(--tp);position:relative;overflow:hidden;transition:background .35s,border-color .35s}
+.event-hero-icon{font-size:38px;margin-bottom:8px;display:block}
+.event-hero-title{font-size:20px;font-weight:800;color:var(--thero-text);letter-spacing:-.02em}
+.event-hero-sub{font-size:12px;color:var(--thero-sub);margin-top:3px;font-weight:600;opacity:.85}
+.event-hero-pill{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;background:var(--tp);color:#fff;letter-spacing:.05em;text-transform:uppercase}
+.stats-bar{padding:10px 16px;border-bottom:1px solid var(--border);background:var(--tpl);transition:background .35s}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--tp);border-radius:var(--radius-sm);padding:10px 8px;text-align:center;transition:border-color .35s}
+.stat-num{font-size:22px;font-weight:800;color:var(--tp);transition:color .35s}
+.stat-lbl{font-size:10px;color:var(--text2);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.badge-in{background:var(--success-bg);color:var(--success-text)}
+.badge-out{background:var(--tbadge-bg);color:var(--tbadge-text)}
+.badge-partial{background:var(--warn-bg);color:var(--warn-text)}
+.badge-pending{background:var(--surface2);color:var(--text2)}
+.tabs-wrap{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab{padding:13px 18px;font-size:14px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:inherit;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.tab.active{color:var(--ttab-active);border-bottom-color:var(--ttab-active)}
+.pane{display:none;flex:1;overflow-y:auto}
+.pane.active{display:block}
+.content{max-width:700px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.alert{padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;line-height:1.5;display:none}
+.alert.show{display:block;margin-bottom:12px}
+.alert-danger{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger)}
+.alert-success{background:var(--success-bg);color:var(--success-text)}
+.alert-warn{background:var(--warn-bg);color:var(--warn-text)}
+.vol-item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--border)}
+.vol-item:last-child{border-bottom:none;padding-bottom:0}
+.vol-avatar{width:38px;height:38px;border-radius:50%;background:var(--tav-bg);color:var(--tav-text);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;transition:background .35s,color .35s}
+.vol-main{flex:1;min-width:0}
+.vol-name{font-size:14px;font-weight:600}
+.vol-id{font-size:12px;color:var(--text2)}
+.vol-time{font-size:12px;color:var(--text2);margin-top:2px}
+.vol-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.edit-row{display:none;margin-top:10px;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--surface2);padding:10px;border-radius:var(--radius-sm)}
+.edit-row.show{display:flex}
+.edit-field{flex:1;min-width:140px}
+.edit-field input{font-size:13px;padding:7px 10px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-icon{font-size:38px;margin-bottom:10px}
+.empty-state p{font-size:14px}
+.teacher-table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+thead th{text-align:left;padding:8px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--tp);white-space:nowrap;transition:background .35s}
+tbody td{padding:10px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:nth-child(even){background:var(--tpl);transition:background .35s}
+tfoot td{padding:9px 10px;font-weight:800;background:var(--tpl);color:var(--tp);border-top:2px solid var(--tp)}
+.hrs-cell{font-weight:800;color:var(--tp);transition:color .35s}
+.setup-wrap{flex:1;overflow-y:auto}
+.setup-header{padding:20px 16px 18px;transition:background .35s;background:var(--th-bg);color:#fff}
+.setup-header h1{font-size:22px;font-weight:800}
+.setup-header p{font-size:13px;opacity:.8;margin-top:4px}
+.form-group{margin-bottom:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:8px}
+.type-chip{padding:10px 6px;border-radius:var(--radius-sm);border:2px solid var(--border2);cursor:pointer;text-align:center;transition:all .15s;font-size:11px;font-weight:700;background:var(--surface)}
+.type-chip:hover{transform:translateY(-1px)}
+.type-chip-icon{font-size:22px;display:block;margin-bottom:4px}
+.pin-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:32px 20px}
+.pin-logo{width:76px;height:76px;border-radius:22px;background:var(--tp);display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:background .35s}
+.pin-dots{display:flex;gap:14px;margin:20px 0 8px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);transition:background .15s,border-color .15s}
+.pin-dot.filled{background:var(--tp);border-color:var(--tp)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:280px;margin-top:16px}
+.nk{height:62px;font-size:22px;font-weight:500;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;font-family:inherit;transition:background .1s,transform .08s;-webkit-tap-highlight-color:transparent}
+.nk:hover{background:var(--surface2)}
+.nk:active{transform:scale(.94)}
+.nk-action{font-size:13px;color:var(--text2)}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:10px}
+.search-wrap{position:relative}
+.search-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.export-note{font-size:12px;color:var(--text2);text-align:center;padding:4px}
+@media(max-width:600px){
+  .tabs-wrap{position:fixed;bottom:0;left:0;right:0;border-top:1px solid var(--border);border-bottom:none;z-index:99}
+  .tab{flex:1;flex-direction:column;padding:8px 4px 10px;border-bottom:none;border-top:2px solid transparent;font-size:11px;display:flex;align-items:center;gap:2px}
+  .tab.active{border-top-color:var(--ttab-active);border-bottom:none}
+  .tab-icon{font-size:17px}
+  .pane{padding-bottom:70px}
+  .form-row{grid-template-columns:1fr}
+  .topbar-actions .btn-sm{padding:5px 8px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ PIN ══ -->
+<div id="screen-pin" class="screen active">
+  <div class="pin-wrap">
+    <div class="pin-logo">🎓</div>
+    <h1 style="font-size:22px;font-weight:800;text-align:center">Volunteer Check-In</h1>
+    <p style="font-size:14px;color:var(--text2);margin-top:6px;text-align:center">Enter coordinator PIN to begin</p>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div>
+      <div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div id="pin-alert" class="alert alert-danger" style="width:100%;max-width:280px">Incorrect PIN. Try again.</div>
+    <div class="numpad">
+      <button class="nk" onclick="pk('1')">1</button><button class="nk" onclick="pk('2')">2</button><button class="nk" onclick="pk('3')">3</button>
+      <button class="nk" onclick="pk('4')">4</button><button class="nk" onclick="pk('5')">5</button><button class="nk" onclick="pk('6')">6</button>
+      <button class="nk" onclick="pk('7')">7</button><button class="nk" onclick="pk('8')">8</button><button class="nk" onclick="pk('9')">9</button>
+      <button class="nk nk-action" onclick="pclr()">CLR</button>
+      <button class="nk" onclick="pk('0')">0</button>
+      <button class="nk nk-action" onclick="pdel()">⌫</button>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:20px;text-align:center">Default PIN: <strong>1234</strong> · Change in Setup</p>
+  </div>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div id="screen-setup" class="screen">
+  <div class="setup-wrap">
+    <div class="setup-header" id="setup-header">
+      <h1>Session Setup</h1>
+      <p>Configure your event before opening check-in</p>
+    </div>
+    <div style="max-width:560px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="section-label">Choose event type</div>
+        <div class="type-grid" id="type-chips"></div>
+        <select id="stype" onchange="previewTheme(this.value)" style="margin-top:4px"></select>
+      </div>
+      <div class="card">
+        <div class="section-label">Event details</div>
+        <div class="form-group"><label>Session name</label><input id="sname" placeholder="e.g. Spring Community Fair 2025"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Event date</label><input type="date" id="sdate"/></div>
+          <div class="form-group"><label>Start time</label><input type="time" id="sstart"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Expected end time</label><input type="time" id="send"/></div>
+          <div class="form-group"><label>Coordinator name</label><input id="scoord" placeholder="Your name"/></div>
+        </div>
+        <div class="form-group"><label>School / Organization</label><input id="sschool" placeholder="For export records"/></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Security</div>
+        <div class="form-group" style="margin-bottom:0"><label>Change PIN (4 digits · leave blank to keep current)</label><input id="snewpin" type="password" maxlength="4" placeholder="••••" inputmode="numeric"/></div>
+      </div>
+      <button class="btn btn-primary btn-full" style="padding:14px;font-size:16px;font-weight:700" onclick="startSession()">Open Check-In Session →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="screen-main" class="screen">
+  <div class="topbar">
+    <div style="min-width:0">
+      <div class="topbar-title" id="main-title">Session</div>
+      <div class="topbar-sub" id="main-sub"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn btn-sm" onclick="exportPrint()">🖨 Report</button>
+      <button class="btn btn-sm" onclick="goSetup()">＋ New</button>
+      <button class="btn btn-sm" onclick="lock()">🔒</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Volunteers</div></div>
+      <div class="stat"><div class="stat-num" id="st-in">0</div><div class="stat-lbl">Checked In</div></div>
+      <div class="stat"><div class="stat-num" id="st-hrs">0.0h</div><div class="stat-lbl">Hours</div></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab active" onclick="switchTab('checkin',this)"><span class="tab-icon">✅</span>Check In</button>
+    <button class="tab" onclick="switchTab('roster',this)"><span class="tab-icon">👥</span>Roster</button>
+    <button class="tab" onclick="switchTab('teacher',this)"><span class="tab-icon">📋</span>Teacher View</button>
+  </div>
+
+  <div id="pane-checkin" class="pane active">
+    <div class="event-hero" id="event-hero">
+      <span class="event-hero-icon" id="hero-icon">🌍</span>
+      <div class="event-hero-title" id="hero-title">Community Service</div>
+      <div class="event-hero-sub" id="hero-sub">Making a difference together</div>
+      <span class="event-hero-pill" id="hero-pill">Community Service</span>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px">Check in a volunteer</div>
+        <div id="ci-alert" class="alert"></div>
+        <div class="form-group"><label>Student ID *</label><input id="ci-id" placeholder="e.g. S10042" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')checkIn()"/></div>
+        <div class="form-group"><label>Full name (optional)</label><input id="ci-name" placeholder="First Last" autocomplete="off" onkeydown="if(event.key==='Enter')checkIn()"/></div>
+        <button class="btn btn-primary btn-full" style="margin-top:4px;padding:12px;font-weight:700" onclick="checkIn()">Check In →</button>
+      </div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom:12px">Recently checked in</div>
+        <div id="recent-list"><p style="font-size:13px;color:var(--text2)">No volunteers yet.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-roster" class="pane">
+    <div class="content">
+      <div class="search-wrap"><span class="search-icon">🔍</span><input placeholder="Search by ID or name…" oninput="S.filter=this.value.toLowerCase();renderRoster()"/></div>
+      <div class="card"><div id="roster-list"><div class="empty-state"><div class="empty-icon">👥</div><p>No volunteers yet.</p></div></div></div>
+    </div>
+  </div>
+
+  <div id="pane-teacher" class="pane">
+    <div class="content">
+      <div class="card" id="teacher-info-card" style="border-left:4px solid var(--tp)">
+        <div id="teacher-info-title" style="font-size:13px;font-weight:700;color:var(--tp)">📋 Teacher Verification Summary</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px">Read-only. Export CSV for spreadsheet import or Print Report for a signable document.</div>
+      </div>
+      <div id="export-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"></div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px" id="teacher-summary"></div>
+        <div class="teacher-table-wrap"><div id="teacher-table"><div class="empty-state"><div class="empty-icon">📋</div><p>No completed records yet.</p></div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-primary btn-full" style="padding:13px;flex-direction:column;gap:2px" onclick="exportCSV()">
+          <span style="font-size:15px">⬇ CSV Export</span>
+          <span style="font-size:11px;opacity:.85;font-weight:400">Google Sheets / Excel</span>
+        </button>
+        <button class="btn btn-full" id="print-btn" style="padding:13px;flex-direction:column;gap:2px;border-color:var(--tp);color:var(--tp)" onclick="exportPrint()">
+          <span style="font-size:15px">🖨 Print Report</span>
+          <span style="font-size:11px;font-weight:400;opacity:.8">Printable teacher form</span>
+        </button>
+      </div>
+      <p class="export-note">Includes: Student ID · Name · Check-in/out · Hours · Event Type · Status · Date · Coordinator · School</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const THEMES={
+  'Community Service':{
+    icon:'🌍',tagline:'Making a difference together',
+    tp:'#1a7a4a',tpl:'#e6f5ec',ts:'#0d5c35',
+    thBg:'#1a7a4a',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#e6f5ec 0%,#b8e8cc 100%)',
+    heroText:'#0d5c35',heroSub:'#1a7a4a',
+    avBg:'#e6f5ec',avText:'#0d5c35',
+    badgeBg:'#e6f5ec',badgeText:'#0d5c35',
+    printAccent:'#1a7a4a',printBg:'#f4fbf6',stripe:'#edf7f2',statBg:'#e6f5ec',
+  },
+  'Setup / Teardown':{
+    icon:'🔧',tagline:'Building and breaking down together',
+    tp:'#8B5E3C',tpl:'#faf0e8',ts:'#5c3a20',
+    thBg:'#5c3a20',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#faf0e8 0%,#eddcc8 100%)',
+    heroText:'#5c3a20',heroSub:'#8B5E3C',
+    avBg:'#faf0e8',avText:'#5c3a20',
+    badgeBg:'#faf0e8',badgeText:'#5c3a20',
+    printAccent:'#8B5E3C',printBg:'#fdf8f3',stripe:'#fdf5ed',statBg:'#faf0e8',
+  },
+  'Tutoring':{
+    icon:'📚',tagline:'Sharing knowledge, building futures',
+    tp:'#5B3FA6',tpl:'#f0ecfc',ts:'#3a2570',
+    thBg:'#3a2570',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#f0ecfc 0%,#d9cff4 100%)',
+    heroText:'#3a2570',heroSub:'#5B3FA6',
+    avBg:'#f0ecfc',avText:'#3a2570',
+    badgeBg:'#f0ecfc',badgeText:'#3a2570',
+    printAccent:'#5B3FA6',printBg:'#f8f6fe',stripe:'#f4f0fb',statBg:'#f0ecfc',
+  },
+  'Leadership':{
+    icon:'🏆',tagline:'Leading and inspiring by example',
+    tp:'#b8860b',tpl:'#fdf8e8',ts:'#7a5a00',
+    thBg:'#7a5a00',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#fdf8e8 0%,#f5e49a 100%)',
+    heroText:'#7a5a00',heroSub:'#b8860b',
+    avBg:'#fdf8e8',avText:'#7a5a00',
+    badgeBg:'#fdf8e8',badgeText:'#7a5a00',
+    printAccent:'#b8860b',printBg:'#fefcf0',stripe:'#fdf9e8',statBg:'#fdf8e8',
+  },
+  'Fundraising':{
+    icon:'💰',tagline:'Every dollar makes a real impact',
+    tp:'#c0392b',tpl:'#fdf0ef',ts:'#8b1a12',
+    thBg:'#8b1a12',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#fdf0ef 0%,#f5c8c5 100%)',
+    heroText:'#8b1a12',heroSub:'#c0392b',
+    avBg:'#fdf0ef',avText:'#8b1a12',
+    badgeBg:'#fdf0ef',badgeText:'#8b1a12',
+    printAccent:'#c0392b',printBg:'#fef7f6',stripe:'#fdf2f1',statBg:'#fdf0ef',
+  },
+  'Club Event':{
+    icon:'🎉',tagline:'Together we celebrate and create',
+    tp:'#0e7490',tpl:'#e0f7fa',ts:'#064e63',
+    thBg:'#064e63',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#e0f7fa 0%,#a8e8f2 100%)',
+    heroText:'#064e63',heroSub:'#0e7490',
+    avBg:'#e0f7fa',avText:'#064e63',
+    badgeBg:'#e0f7fa',badgeText:'#064e63',
+    printAccent:'#0e7490',printBg:'#f0fbfd',stripe:'#e8f9fc',statBg:'#e0f7fa',
+  },
+  'Other':{
+    icon:'📌',tagline:'Volunteer event',
+    tp:'#555b6e',tpl:'#eeeff2',ts:'#333845',
+    thBg:'#333845',thText:'#fff',
+    heroBg:'linear-gradient(135deg,#eeeff2 0%,#d8dae0 100%)',
+    heroText:'#333845',heroSub:'#555b6e',
+    avBg:'#eeeff2',avText:'#333845',
+    badgeBg:'#eeeff2',badgeText:'#333845',
+    printAccent:'#555b6e',printBg:'#f5f5f6',stripe:'#f0f1f3',statBg:'#eeeff2',
+  },
+};
+const TYPE_ORDER=['Community Service','Setup / Teardown','Tutoring','Leadership','Fundraising','Club Event','Other'];
+
+const S={pin:localStorage.getItem('vc_pin')||'1234',session:null,volunteers:[],filter:''};
+
+function applyTheme(type){
+  const t=THEMES[type]||THEMES['Other'];
+  const r=document.documentElement.style;
+  r.setProperty('--tp',t.tp); r.setProperty('--tpl',t.tpl); r.setProperty('--ts',t.ts);
+  r.setProperty('--th-bg',t.thBg); r.setProperty('--th-text',t.thText);
+  r.setProperty('--thero-bg',t.heroBg); r.setProperty('--thero-text',t.heroText); r.setProperty('--thero-sub',t.heroSub);
+  r.setProperty('--tav-bg',t.avBg); r.setProperty('--tav-text',t.avText);
+  r.setProperty('--tbadge-bg',t.badgeBg); r.setProperty('--tbadge-text',t.badgeText);
+  r.setProperty('--ttab-active',t.tp);
+  const hi=gi('hero-icon'),ht=gi('hero-title'),hs=gi('hero-sub'),hp=gi('hero-pill'),eh=gi('event-hero');
+  if(eh){eh.style.background=t.heroBg; eh.style.borderBottomColor=t.tp;}
+  if(hi)hi.textContent=t.icon;
+  if(ht){ht.textContent=type; ht.style.color=t.heroText;}
+  if(hs){hs.textContent=t.tagline; hs.style.color=t.heroSub;}
+  if(hp){hp.textContent=type; hp.style.background=t.tp;}
+  const pb=gi('print-btn'); if(pb){pb.style.color=t.tp; pb.style.borderColor=t.tp;}
+  const tic=gi('teacher-info-card'); if(tic){tic.style.borderLeftColor=t.tp;}
+  const tit=gi('teacher-info-title'); if(tit)tit.style.color=t.tp;
+  document.querySelector('#theme-color-meta').content=t.thBg;
+}
+
+function previewTheme(type){
+  applyTheme(type);
+  const t=THEMES[type]||THEMES['Other'];
+  const h=gi('setup-header'); if(h)h.style.background=t.thBg;
+  document.querySelectorAll('.type-chip').forEach(c=>{
+    const sel=c.dataset.type===type;
+    c.classList.toggle('selected',sel);
+    c.style.borderColor=sel?t.tp:'var(--border2)';
+    c.style.background=sel?t.tpl:'var(--surface)';
+    c.style.color=sel?t.ts:'var(--text)';
+  });
+}
+
+// PIN
+let pinBuf='';
+function pk(d){if(pinBuf.length>=4)return; pinBuf+=d; updDots(); if(pinBuf.length===4)setTimeout(checkPin,140);}
+function pdel(){pinBuf=pinBuf.slice(0,-1); updDots();}
+function pclr(){pinBuf=''; updDots(); gi('pin-alert').classList.remove('show');}
+function updDots(){document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('filled',i<pinBuf.length));}
+function checkPin(){
+  if(pinBuf===S.pin){gi('pin-alert').classList.remove('show'); S.session?showScreen('screen-main'):showScreen('screen-setup');}
+  else{gi('pin-alert').classList.add('show'); pclr();}
+}
+
+// SCREENS
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); gi(id).classList.add('active');}
+function lock(){pclr(); showScreen('screen-pin');}
+function goSetup(){
+  if(S.session&&S.volunteers.length>0){if(!confirm('Start a new session? Export CSV first if needed.'))return;}
+  showScreen('screen-setup');
+}
+
+// SETUP
+function buildSetup(){
+  const chipsEl=gi('type-chips'), sel=gi('stype');
+  chipsEl.innerHTML=TYPE_ORDER.map(t=>{
+    const th=THEMES[t];
+    return`<div class="type-chip" data-type="${t}" onclick="gi('stype').value='${t}';previewTheme('${t}')"
+      style="background:${th.tpl};color:${th.ts}">
+      <span class="type-chip-icon">${th.icon}</span>${t}
+    </div>`;
+  }).join('');
+  sel.innerHTML=TYPE_ORDER.map(t=>`<option value="${t}">${t}</option>`).join('');
+  gi('sdate').value=today();
+  gi('sstart').value=new Date().toTimeString().slice(0,5);
+  previewTheme('Community Service');
+}
+
+function startSession(){
+  const name=v('sname')||'Untitled Session', type=v('stype'), date=v('sdate')||today();
+  const start=v('sstart'), end=v('send'), coord=v('scoord'), school=v('sschool');
+  const np=v('snewpin');
+  if(np&&/^\d{4}$/.test(np)){S.pin=np; localStorage.setItem('vc_pin',np);}
+  S.session={name,type,date,start,end,coord,school,created:new Date().toISOString()};
+  S.volunteers=[]; S.filter='';
+  applyTheme(type);
+  gi('main-title').textContent=name;
+  gi('main-sub').textContent=type+' · '+date+(coord?' · '+coord:'');
+  showScreen('screen-main'); renderAll();
+}
+
+// CHECK-IN
+function checkIn(){
+  const id=v('ci-id'), name=v('ci-name'), al=gi('ci-alert');
+  if(!id){showAlert(al,'danger','Student ID is required.'); return;}
+  if(S.volunteers.find(x=>x.id===id&&!x.checkoutTime)){
+    showAlert(al,'danger','⚠ Duplicate blocked: '+id+' is already checked in.'); return;
+  }
+  S.volunteers.push({id,name:name||'',checkinTime:new Date().toISOString(),checkoutTime:null,status:'in',hours:null});
+  gi('ci-id').value=''; gi('ci-name').value=''; gi('ci-id').focus();
+  showAlert(al,'success','✓ '+(name||id)+' checked in at '+fmtTime(new Date()));
+  renderAll();
+}
+function checkOut(idx,partial){
+  const vol=S.volunteers[idx]; if(!vol||vol.checkoutTime)return;
+  vol.checkoutTime=new Date().toISOString();
+  vol.status=partial?'partial':'completed';
+  vol.hours=calcHrs(vol.checkinTime,vol.checkoutTime);
+  renderAll();
+}
+function saveEdit(idx){
+  const vol=S.volunteers[idx];
+  const cin=gi('ein-'+idx).value, cout=gi('eout-'+idx).value;
+  if(!cin||!cout){alert('Both times required.');return;}
+  if(new Date(cout)<=new Date(cin)){alert('Check-out must be after check-in.');return;}
+  vol.checkinTime=new Date(cin).toISOString(); vol.checkoutTime=new Date(cout).toISOString();
+  vol.hours=calcHrs(vol.checkinTime,vol.checkoutTime);
+  gi('edit-'+idx).classList.remove('show'); renderAll();
+}
+function toggleEdit(idx){gi('edit-'+idx).classList.toggle('show');}
+
+// RENDER
+function renderAll(){updateStats();renderRecent();renderRoster();renderTeacher();}
+function updateStats(){
+  const vols=S.volunteers;
+  gi('st-total').textContent=new Set(vols.map(v=>v.id)).size;
+  gi('st-in').textContent=vols.filter(v=>!v.checkoutTime).length;
+  gi('st-hrs').textContent=vols.filter(v=>v.hours).reduce((a,b)=>a+b.hours,0).toFixed(1)+'h';
+}
+function volCard(vol,idx,slim){
+  const badge=statusBadge(vol.status);
+  const timeStr=vol.checkoutTime
+    ?fmtTime(new Date(vol.checkinTime))+' → '+fmtTime(new Date(vol.checkoutTime))
+    :fmtTime(new Date(vol.checkinTime))+' · '+elapsed(vol.checkinTime)+' elapsed';
+  const hrsStr=vol.hours!==null?`<span style="font-size:13px;font-weight:800;color:var(--tp)">${vol.hours.toFixed(2)}h</span>`:'';
+  const actions=!vol.checkoutTime
+    ?`<button class="btn btn-sm btn-success" onclick="checkOut(${idx},false)">Out</button><button class="btn btn-sm" style="color:var(--warn);border-color:var(--warn)" onclick="checkOut(${idx},true)">Partial</button>`
+    :`${hrsStr}${!slim?` <button class="btn btn-xs" onclick="toggleEdit(${idx})">Edit</button>`:''}`;
+  const editRow=!slim&&vol.checkoutTime?`
+    <div class="edit-row" id="edit-${idx}">
+      <div class="edit-field"><label>Check-in time</label><input type="datetime-local" id="ein-${idx}" value="${vol.checkinTime.slice(0,16)}"/></div>
+      <div class="edit-field"><label>Check-out time</label><input type="datetime-local" id="eout-${idx}" value="${vol.checkoutTime.slice(0,16)}"/></div>
+      <button class="btn btn-sm btn-primary" onclick="saveEdit(${idx})" style="margin-top:18px">Save</button>
+    </div>`:'';
+  return`<div class="vol-item">
+    <div class="vol-avatar">${initials(vol.name||vol.id)}</div>
+    <div class="vol-main">
+      <div class="vol-name">${esc(vol.name||vol.id)}</div>
+      ${vol.name?`<div class="vol-id">${esc(vol.id)}</div>`:''}
+      <div class="vol-time">${timeStr}</div>${editRow}
+    </div>
+    ${badge}
+    <div class="vol-actions">${actions}</div>
+  </div>`;
+}
+function renderRecent(){
+  const el=gi('recent-list'), recent=[...S.volunteers].reverse().slice(0,5);
+  if(!recent.length){el.innerHTML='<p style="font-size:13px;color:var(--text2)">No volunteers yet.</p>'; return;}
+  el.innerHTML=recent.map((v,ri)=>volCard(v,S.volunteers.length-1-ri,true)).join('');
+}
+function renderRoster(){
+  const el=gi('roster-list');
+  let vols=[...S.volunteers].reverse();
+  if(S.filter)vols=vols.filter(v=>v.id.toLowerCase().includes(S.filter)||v.name.toLowerCase().includes(S.filter));
+  if(!vols.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">👥</div><p>${S.filter?'No matches.':'No volunteers yet.'}</p></div>`; return;}
+  el.innerHTML=vols.map(v=>volCard(v,S.volunteers.indexOf(v),false)).join('');
+}
+function renderTeacher(){
+  const el=gi('teacher-table'), sum=gi('teacher-summary'), statsEl=gi('export-stats');
+  const done=S.volunteers.filter(v=>v.checkoutTime);
+  const totalHrs=done.reduce((a,b)=>a+(b.hours||0),0);
+  if(S.session){
+    sum.textContent=`${done.length} completed records · ${totalHrs.toFixed(2)} total hours · ${S.session.type}`;
+    statsEl.innerHTML=[
+      ['Volunteers',new Set(S.volunteers.map(v=>v.id)).size],
+      ['Completed',done.filter(v=>v.status==='completed').length],
+      ['Partial',done.filter(v=>v.status==='partial').length],
+      ['Total Hrs',totalHrs.toFixed(2)],
+      ['Avg Hrs',done.length?(totalHrs/done.length).toFixed(2):'0'],
+    ].map(([l,n])=>`<div class="stat"><div class="stat-num" style="font-size:18px">${n}</div><div class="stat-lbl">${l}</div></div>`).join('');
+  }
+  if(!done.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>No completed records yet.</p></div>'; return;}
+  const rows=done.map(v=>`<tr>
+    <td>${esc(v.id)}</td><td>${esc(v.name||'—')}</td>
+    <td style="white-space:nowrap">${fmtFull(v.checkinTime)}</td>
+    <td style="white-space:nowrap">${fmtFull(v.checkoutTime)}</td>
+    <td class="hrs-cell">${v.hours.toFixed(2)}</td>
+    <td>${S.session?esc(S.session.type):''}</td>
+    <td>${statusBadge(v.status)}</td>
+  </tr>`).join('');
+  el.innerHTML=`<div class="teacher-table-wrap"><table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Event Type</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="4" style="padding:10px;font-weight:800">TOTALS</td>
+    <td style="padding:10px" class="hrs-cell">${totalHrs.toFixed(2)}</td>
+    <td colspan="2" style="padding:10px;font-size:12px;color:var(--text2)">${done.length} records</td></tr></tfoot>
+  </table></div>`;
+}
+
+// EXPORT CSV
+function exportCSV(){
+  if(!S.session){alert('No active session.'); return;}
+  const sess=S.session, exportedAt=new Date().toLocaleString();
+  const meta=[
+    ['VOLUNTEER HOURS VERIFICATION EXPORT'],[''],
+    ['Session Name',sess.name],['Event Type',sess.type],['Event Date',sess.date],
+    ['Start Time',sess.start||''],['End Time',sess.end||''],
+    ['Coordinator',sess.coord||''],['School / Org',sess.school||''],
+    ['Exported At',exportedAt],[''],['SUMMARY'],
+    ['Total Volunteers',new Set(S.volunteers.map(v=>v.id)).size],
+    ['Completed',S.volunteers.filter(v=>v.status==='completed').length],
+    ['Partial',S.volunteers.filter(v=>v.status==='partial').length],
+    ['Still Checked In',S.volunteers.filter(v=>v.status==='in').length],
+    ['Total Hours',S.volunteers.filter(v=>v.hours).reduce((a,b)=>a+b.hours,0).toFixed(2)],
+    [''],['INDIVIDUAL RECORDS'],
+    ['Student ID','Full Name','Check-in Time','Check-out Time','Total Hours','Event Type','Attendance Status','Event Date','Session Name','Coordinator','School / Org','Notes'],
+  ];
+  const data=S.volunteers.map(v=>[
+    v.id,v.name||'',fmtFull(v.checkinTime),
+    v.checkoutTime?fmtFull(v.checkoutTime):'NOT CHECKED OUT',
+    v.hours!==null?v.hours.toFixed(2):'',
+    sess.type,v.status==='in'?'Still Present':v.status==='partial'?'Partial Attendance':'Completed',
+    sess.date,sess.name,sess.coord||'',sess.school||'',
+    v.status==='partial'?'Left early — partial hours recorded':''
+  ]);
+  const csv=[...meta,...data].map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  dlFile('\uFEFF'+csv,(sess.name||'session').replace(/\s+/g,'-')+'-'+sess.date+'.csv','text/csv;charset=utf-8;');
+}
+
+// EXPORT PRINT
+function exportPrint(){
+  if(!S.session){alert('No active session.'); return;}
+  const sess=S.session, t=THEMES[sess.type]||THEMES['Other'];
+  const done=S.volunteers.filter(v=>v.checkoutTime);
+  const still=S.volunteers.filter(v=>!v.checkoutTime);
+  const totalHrs=done.reduce((a,b)=>a+(b.hours||0),0);
+  const exportedAt=new Date().toLocaleString();
+  const rows=done.map((v,i)=>`<tr>
+    <td>${i+1}</td><td><strong>${esc(v.id)}</strong></td><td>${esc(v.name||'—')}</td>
+    <td>${fmtTime(new Date(v.checkinTime))}</td><td>${fmtTime(new Date(v.checkoutTime))}</td>
+    <td style="font-weight:800;color:${t.printAccent}">${v.hours.toFixed(2)}</td>
+    <td>${v.status==='partial'?'⚠ Partial':'✓ Complete'}</td>
+    <td style="width:80px;border-bottom:1px solid #ccc">&nbsp;</td>
+  </tr>`).join('');
+  const stillRows=still.map(v=>`<tr style="color:#999">
+    <td>—</td><td><strong>${esc(v.id)}</strong></td><td>${esc(v.name||'—')}</td>
+    <td>${fmtTime(new Date(v.checkinTime))}</td><td style="color:#c00">NOT CHECKED OUT</td>
+    <td>—</td><td>⏳ Present</td><td>&nbsp;</td>
+  </tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/>
+<title>${esc(sess.name)} — Volunteer Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#111;padding:28px 32px;max-width:920px;margin:0 auto;background:${t.printBg}}
+.banner{background:${t.printAccent};color:#fff;padding:18px 20px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:16px;margin-bottom:0}
+.banner .ico{font-size:36px}.banner h1{font-size:20px;font-weight:800}.banner h2{font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mb{background:#fff;border:1px solid #e0e0e0;border-left:4px solid ${t.printAccent};border-radius:6px;padding:9px 12px}
+.mb .l{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#888;font-weight:700}
+.mb .v{font-size:13px;font-weight:700;margin-top:3px}
+.stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.sb{background:${t.statBg};border-radius:8px;padding:10px 16px;text-align:center;min-width:88px;border:1px solid #e8e8e8}
+.sb .n{font-size:22px;font-weight:800;color:${t.printAccent}}
+.sb .l{font-size:10px;text-transform:uppercase;color:#666;letter-spacing:.04em;margin-top:2px}
+.stitle{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:${t.printAccent};margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:${t.printAccent};opacity:.2}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;border-radius:8px;overflow:hidden}
+thead th{background:${t.printAccent};color:#fff;padding:9px 8px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.03em}
+tbody td{padding:8px 8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tbody tr:nth-child(even){background:${t.stripe}}
+tfoot td{padding:9px 8px;font-weight:800;border-top:2px solid ${t.printAccent};background:${t.statBg};color:${t.printAccent}}
+.sigs{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.sig{border-top:2px solid ${t.printAccent};padding-top:10px}
+.sig .sl{font-size:11px;color:#666}.sig .sn{font-size:14px;font-weight:700;margin-top:5px}
+.footer{margin-top:20px;padding-top:8px;border-top:1px solid #ddd;font-size:10px;color:#aaa;display:flex;justify-content:space-between}
+@media print{body{padding:0}.np{display:none!important}}
+</style></head><body>
+<div class="np" style="background:${t.printAccent};color:#fff;padding:10px 16px;margin:-28px -32px 16px;display:flex;justify-content:space-between;align-items:center">
+  <span style="font-weight:700">${t.icon} ${esc(sess.name)} — Ready to Print</span>
+  <button onclick="window.print()" style="background:#fff;color:${t.printAccent};border:none;padding:7px 18px;border-radius:6px;font-weight:800;cursor:pointer;font-size:13px">🖨 Print / Save PDF</button>
+</div>
+<div class="banner"><span class="ico">${t.icon}</span>
+  <div><h1>Volunteer Hours Verification Report</h1><h2>${esc(sess.name)} · ${esc(sess.type)} · ${esc(sess.date)}</h2></div>
+</div>
+<div class="meta-grid">
+  <div class="mb"><div class="l">Coordinator</div><div class="v">${esc(sess.coord||'—')}</div></div>
+  <div class="mb"><div class="l">School / Organization</div><div class="v">${esc(sess.school||'—')}</div></div>
+  <div class="mb"><div class="l">Date & Time</div><div class="v">${esc(sess.date)}${sess.start?' · '+esc(sess.start)+(sess.end?' – '+esc(sess.end):''):''}</div></div>
+</div>
+<div class="stats">
+  <div class="sb"><div class="n">${new Set(S.volunteers.map(v=>v.id)).size}</div><div class="l">Volunteers</div></div>
+  <div class="sb"><div class="n">${done.filter(v=>v.status==='completed').length}</div><div class="l">Completed</div></div>
+  <div class="sb"><div class="n">${done.filter(v=>v.status==='partial').length}</div><div class="l">Partial</div></div>
+  <div class="sb"><div class="n">${still.length}</div><div class="l">Still In</div></div>
+  <div class="sb"><div class="n">${totalHrs.toFixed(2)}</div><div class="l">Total Hrs</div></div>
+  <div class="sb"><div class="n">${done.length?(totalHrs/done.length).toFixed(2):'0'}</div><div class="l">Avg Hrs</div></div>
+</div>
+<div class="stitle">Individual Attendance Records</div>
+<table>
+  <thead><tr><th>#</th><th>Student ID</th><th>Full Name</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Status</th><th>Teacher Initials</th></tr></thead>
+  <tbody>${rows}${stillRows}</tbody>
+  <tfoot><tr><td colspan="5">TOTAL VERIFIED HOURS</td><td>${totalHrs.toFixed(2)}</td><td colspan="2">${done.length} records</td></tr></tfoot>
+</table>
+<div class="sigs">
+  <div class="sig"><div class="sl">Coordinator Signature</div><div class="sn">${esc(sess.coord||'_______________________')}</div><div class="sl" style="margin-top:8px">Date: _______________</div></div>
+  <div class="sig"><div class="sl">Teacher / Verifier Signature</div><div class="sn">_______________________</div><div class="sl" style="margin-top:8px">Date: _______________</div></div>
+</div>
+<div class="footer"><span>Generated by Volunteer Check-In App · ${exportedAt}</span><span>${esc(sess.name)}</span></div>
+</body></html>`;
+  const w=window.open('','_blank'); w.document.write(html); w.document.close();
+}
+
+function dlFile(content,filename,type){
+  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  gi('pane-'+tab).classList.add('active'); renderAll();
+}
+
+function gi(id){return document.getElementById(id)}
+function v(id){return gi(id).value.trim()}
+function today(){return new Date().toISOString().split('T')[0]}
+function fmtTime(d){return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function fmtFull(iso){if(!iso)return''; const d=new Date(iso); return d.toLocaleDateString()+' '+fmtTime(d)}
+function calcHrs(cin,cout){return Math.round(((new Date(cout)-new Date(cin))/3600000)*100)/100}
+function elapsed(cin){const h=calcHrs(cin,new Date().toISOString()); return h<1?Math.round(h*60)+'m':h.toFixed(1)+'h'}
+function initials(s){const p=String(s).trim().split(/\s+/); return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function statusBadge(status){
+  const map={in:['badge-in','Checked In'],partial:['badge-partial','Partial'],completed:['badge-out','Completed']};
+  const[cls,lbl]=map[status]||['badge-pending',status];
+  return`<span class="badge ${cls}">${lbl}</span>`;
+}
+function showAlert(el,type,msg){
+  el.className='alert show alert-'+type; el.textContent=msg;
+  if(type==='success')setTimeout(()=>el.classList.remove('show'),4000);
+}
+
+buildSetup();
+</script>
+</body>
+</html>
